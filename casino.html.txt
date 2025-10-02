@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRAM Casino</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+        
+        .balance-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .balance-amount {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .game-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .game-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            padding: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 5px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+        
+        .tab.active {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .notification {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎰 GRAM Casino</h1>
+            <div id="playerCount">👥 8 игроков онлайн</div>
+        </div>
+
+        <div class="notification" id="notifications">
+            ⚡ Игрок #4521 выиграл 15,000 GRAM!
+        </div>
+
+        <div class="balance-card">
+            <div>Ваш баланс</div>
+            <div class="balance-amount" id="balance">0 GRAM</div>
+            <div>💎 Уровень: <span id="level">1</span></div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('real')">💵 Режим</div>
+            <div class="tab" onclick="showTab('demo')">🎮 Демо</div>
+        </div>
+
+        <div id="real-games">
+            <h3>🎮 Выберите игру</h3>
+            <div class="games-grid">
+                <div class="game-card" onclick="playGame('slots', 100)">
+                    <div class="game-icon">🎰</div>
+<div>Слоты 100</div>
+                    <div style="font-size: 12px;">5% шанс ×16</div>
+                </div>
+                <div class="game-card" onclick="playGame('slots', 1000)">
+                    <div class="game-icon">🎰</div>
+                    <div>Слоты 1000</div>
+                    <div style="font-size: 12px;">8% шанс ×9.2</div>
+                </div>
+                <div class="game-card" onclick="playGame('crash', 100)">
+                    <div class="game-icon">📈</div>
+                    <div>Crash</div>
+                    <div style="font-size: 12px;">3% шанс ×5</div>
+                </div>
+                <div class="game-card" onclick="playGame('dice', 100)">
+                    <div class="game-icon">🎲</div>
+                    <div>Кости</div>
+                    <div style="font-size: 12px;">10% шанс ×8</div>
+                </div>
+                <div class="game-card" onclick="playGame('roulette', 100, 'red')">
+                    <div class="game-icon">🎨</div>
+                    <div>Красное</div>
+                    <div style="font-size: 12px;">8% шанс ×2</div>
+                </div>
+                <div class="game-card" onclick="playGame('roulette', 100, 'green')">
+                    <div class="game-icon">💚</div>
+                    <div>Зеленое</div>
+                    <div style="font-size: 12px;">1% шанс ×10</div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="showDeposit()">💳 Пополнить баланс</button>
+        </div>
+
+        <div id="demo-games" style="display: none;">
+            <h3>🎮 Демо-режим (80% шанс)</h3>
+            <div class="games-grid">
+                <div class="game-card" onclick="playDemo('slots', 100)">
+                    <div class="game-icon">🎰</div>
+                    <div>Слоты</div>
+                    <div style="font-size: 12px;">Демо ×2</div>
+                </div>
+                <div class="game-card" onclick="playDemo('crash', 100)">
+                    <div class="game-icon">📈</div>
+                    <div>Crash</div>
+                    <div style="font-size: 12px;">Демо ×2</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.BackButton.hide();
+
+        let currentMode = 'real';
+
+        function loadUserData() {
+            tg.sendData(JSON.stringify({
+                action: 'get_user_data'
+            }));
+        }
+
+        function playGame(gameType, betAmount, option = null) {
+            const data = {
+                action: 'play_game',
+                game_type: gameType,
+                bet_amount: betAmount,
+                demo_mode: false
+            };
+            
+            if (option) {
+                data.option = option;
+            }
+            
+            tg.sendData(JSON.stringify(data));
+        }
+
+        function playDemo(gameType, betAmount) {
+            tg.sendData(JSON.stringify({
+                action: 'play_game',
+                game_type: gameType,
+                bet_amount: betAmount,
+                demo_mode: true
+            }));
+        }
+
+        function showTab(tab) {
+            currentMode = tab;
+            document.getElementById('real-games').style.display = tab === 'real' ? 'block' : 'none';
+            document.getElementById('demo-games').style.display = tab === 'demo' ? 'block' : 'none';
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showDeposit() {
+            tg.sendData(JSON.stringify({
+                action: 'show_deposit'
+            }));
+        }
+
+        function showFakeNotifications() {const messages = [
+                "🎉 Игрок #3241 выиграл 25,000 GRAM!",
+                "🔥 Кто-то сорвал джекпот в слотах!",
+                "💎 3 человека играют в Crash",
+                "⭐ Новый рекорд: 150,000 GRAM!"
+            ];
+            
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            document.getElementById('notifications').textContent = randomMessage;
+            
+            setTimeout(showFakeNotifications, 10000);
+        }
+
+        function updatePlayerCount() {
+            const count = Math.floor(Math.random() * 10) + 5;
+            document.getElementById('playerCount').textContent = 👥 ${count} игроков онлайн;
+            
+            setTimeout(updatePlayerCount, 30000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            showFakeNotifications();
+            updatePlayerCount();
+            
+            setInterval(loadUserData, 10000);
+        });
+
+        tg.BackButton.onClick(function() {
+            if (currentMode === 'demo') {
+                showTab('real');
+            } else {
+                tg.close();
+            }
+        });
+    </script>
+</body>
+</html>
